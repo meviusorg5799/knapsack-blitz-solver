@@ -175,11 +175,16 @@ def solve_one(items, W):
 
 
 def main():
-    names = [f for f in os.listdir("/input") if f.endswith(".in")]
+    # The grader mounts the batch at /input and collects /output; its local
+    # process driver stands those mounts in with MAKEFUN_INPUT_DIR and
+    # MAKEFUN_OUTPUT_DIR instead, so honour the env vars when set.
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    names = [f for f in os.listdir(in_dir) if f.endswith(".in")]
     names.sort()
     in_name = names[0]
     case_id = in_name[:-3]
-    with open(os.path.join("/input", in_name), "rb") as fh:
+    with open(os.path.join(in_dir, in_name), "rb") as fh:
         data = fh.read()
     nums = iter(map(int, data.split()))
     t = next(nums)
@@ -194,8 +199,8 @@ def main():
             if w <= W and v > 0:
                 items.append((w, v))
         out.append(str(solve_one(items, W)))
-    os.makedirs("/output", exist_ok=True)
-    with open(os.path.join("/output", case_id + ".out"), "w") as fh:
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, case_id + ".out"), "w") as fh:
         fh.write("\n".join(out) + "\n")
 
 
